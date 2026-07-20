@@ -92,26 +92,38 @@
 <body>
   <nav class="navbar site-navbar">
     <div class="container-fluid px-3 px-md-4">
+
+      {% if logged_in %}
+      <!-- Hamburger — only for authenticated users -->
       <button class="icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainMenu"
         aria-controls="mainMenu" aria-label="Open menu">
         <span class="navbar-toggler-icon"></span>
       </button>
+      {% endif %}
 
       <a class="navbar-brand fw-bold ms-2" href="{{ url_for('main.welcome') }}">MeetFlow</a>
 
-      <div class="ms-auto dropdown">
-        <button class="icon-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
-          aria-label="Profile menu">
-          <span style="font-size: 1.1rem;">👤</span>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
-          <li><a class="dropdown-item" href="{{ url_for('profile.profile') }}">Profile</a></li>
-          <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
-        </ul>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        {% if logged_in %}
+        <!-- Profile dropdown — only for authenticated users -->
+        <div class="dropdown">
+          <button class="icon-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="Profile menu">
+            <span style="font-size: 1.1rem;">👤</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+            <li><a class="dropdown-item" href="{{ url_for('profile.profile') }}">Profile</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+          </ul>
+        </div>
+        {% endif %}
       </div>
+
     </div>
   </nav>
 
+  {% if logged_in %}
+  <!-- Offcanvas sidebar — only for authenticated users -->
   <div class="offcanvas offcanvas-start" tabindex="-1" id="mainMenu" aria-labelledby="mainMenuLabel">
     <div class="offcanvas-header border-bottom border-light border-opacity-10">
       <h5 class="offcanvas-title" id="mainMenuLabel">Navigation</h5>
@@ -137,6 +149,8 @@
       </nav>
     </div>
   </div>
+  {% endif %}
+
 
   <main class="page-shell">
     <div class="flash-wrap container pt-3">

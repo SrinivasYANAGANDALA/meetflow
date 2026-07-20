@@ -45,7 +45,8 @@ def create_app():
 
     @app.context_processor
     def inject_globals():
-        logged_in = bool(session.get("supabase_access_token"))
+        # True for both Supabase-token logins and password-hash logins.
+        logged_in = bool(session.get("supabase_access_token") or session.get("user_id"))
         user_email = session.get("user_email", "")
         return {
             "event_id": session.get("event_id"),

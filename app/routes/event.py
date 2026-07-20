@@ -18,7 +18,31 @@ def host_event():
 
         event_name = request.form["event_name"].strip()
         event_slug = request.form["event_slug"].strip()
-        event_code = (request.form.get("event_code") or generate_event_code()).strip().upper()
+        # Preserve the user's exact casing — event codes are case-sensitive.
+        # fav18, FAV18, and Fav18 are treated as distinct codes.
+        event_code = (request.form.get("event_code") or generate_event_code()).strip()
+
+        # --- Duplicate event-code check (case-sensitive) ---
+        try:
+            existing = (
+                sb.table("events")
+                .select("id")
+                .eq("event_code", event_code)
+                .maybe_single()
+                .execute()
+            )
+            if getattr(existing, "data", None):
+                flash(
+                    f"Event code '{event_code}' is already in use. "
+                    "Please choose a different code (codes are case-sensitive).",
+                    "danger",
+                )
+                return render_template("host_event.html")
+        except Exception as e:
+            current_app.logger.exception("Could not validate event code: %s", e)
+            flash(f"Could not validate event code: {e}", "danger")
+            return render_template("host_event.html")
+        # --- End duplicate check ---
 
         payload = {
             "event_name": event_name,
@@ -55,7 +79,8 @@ def host_event():
 def join_event():
     if request.method == "POST":
         sb = get_supabase()
-        event_code = request.form.get("event_code", "").strip().upper()
+        # Preserve exact casing — event codes are case-sensitive.
+        event_code = request.form.get("event_code", "").strip()
 
         if not event_code:
             flash("Please enter an event code.", "warning")
