@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow | Create Event{% endblock %}
+{% block content %}
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #151922;
+    --panel: #1b212c;
+    --panel-2: #202734;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --success: #3bb273;
+    --shadow: 0 22px 48px rgba(0,0,0,0.28);
+  }
+
+  .industrial-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at top right, rgba(215,163,77,0.08), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,0.04), transparent 18%),
+      linear-gradient(180deg, #11141a 0%, #0d1014 100%);
+    padding: 2.5rem 0 4rem;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  /* ── Card shell ──────────────────────────────── */
+  .event-card {
+    width: min(900px, 100%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* ── Card header ─────────────────────────────── */
+  .event-card-head {
+    padding: 2rem 2.25rem 1.75rem;
+    background:
+      linear-gradient(135deg, rgba(215,163,77,0.12), rgba(255,255,255,0.02)),
+      var(--panel-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: .8rem;
+  }
+
+  .event-card-head h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 .4rem;
+    letter-spacing: -.02em;
+  }
+
+  .event-card-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  /* ── Card body ───────────────────────────────── */
+  .event-card-body {
+    padding: 2rem 2.25rem 2.5rem;
+  }
+
+  /* ── Section headers inside form ─────────────── */
+  .form-section-title {
+    font-size: .82rem;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: 1rem;
+    padding-bottom: .6rem;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  /* ── Form fields ─────────────────────────────── */
+  .form-label {
+    color: #dfe5eb;
+    font-weight: 600;
+    margin-bottom: .4rem;
+    font-size: .92rem;
+    display: block;
+  }
+
+  .form-hint {
+    color: var(--soft);
+    font-size: .8rem;
+    margin-top: .3rem;
+    line-height: 1.4;
+  }
+
+  .form-control,
+  .form-select,
+  textarea.form-control {
+    background: #10151d !important;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #f4f7fb !important;
+    border-radius: 13px;
+    padding: .85rem 1rem;
+    font-size: .93rem;
+    width: 100%;
+    transition: border-color .18s, box-shadow .18s;
+  }
+
+  .form-control::placeholder,
+  textarea.form-control::placeholder {
+    color: #79828f !important;
+  }
+
+  .form-control:focus,
+  .form-select:focus,
+  textarea.form-control:focus {
+    background: #131922 !important;
+    border-color: rgba(215,163,77,0.44) !important;
+    box-shadow: 0 0 0 .2rem rgba(215,163,77,0.12) !important;
+    color: #fff !important;
+    outline: none;
+  }
+
+  /* date/time colour-scheme fix */
+  input[type="datetime-local"],
+  input[type="date"],
+  input[type="time"] {
+    color-scheme: dark;
+  }
+
+  /* ── Form grid ───────────────────────────────── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+  }
+
+  .col-full { grid-column: 1 / -1; }
+
+  /* ── Submit button ───────────────────────────── */
+  .btn-industrial {
+    border: 0;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    color: #15110b;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 1rem 1.5rem;
+    border-radius: 14px;
+    width: 100%;
+    transition: transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 10px 24px rgba(185,133,51,0.22);
+    cursor: pointer;
+    letter-spacing: .01em;
+  }
+
+  .btn-industrial:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(185,133,51,0.3);
+  }
+
+  /* ── Step divider ────────────────────────────── */
+  .step-divider {
+    margin: 1.75rem 0 1.25rem;
+  }
+
+  /* ── Responsive ──────────────────────────────── */
+  @media (max-width: 767.98px) {
+    .industrial-shell { padding: 1rem 0 3rem; }
+    .event-card { border-radius: 18px; }
+    .event-card-head,
+    .event-card-body { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .col-full { grid-column: 1; }
+  }
+</style>
+
+<div class="industrial-shell">
+  <div class="container">
+    <div class="event-card">
+
+      <!-- Header -->
+      <div class="event-card-head">
+        <div class="eyebrow">✨ MeetFlow</div>
+        <h1>Create Event</h1>
+        <p>Set up a new event with a polished community dashboard for all your participants.</p>
+      </div>
+
+      <!-- Form -->
+      <div class="event-card-body">
+        <form method="post">
+
+          <!-- Basic Info -->
+          <div class="form-section-title">📋 Basic Information</div>
+          <div class="form-grid">
+            <div>
+              <label class="form-label">Event Name</label>
+              <input class="form-control" name="event_name" placeholder="e.g. Annual Tech Summit 2026" required>
+              <div class="form-hint">Give your event a clear, short name shown on dashboards.</div>
+            </div>
+            <div>
+              <label class="form-label">Event Slug</label>
+              <input class="form-control" name="event_slug" placeholder="e.g. tech-summit-2026" required>
+              <div class="form-hint">URL-friendly identifier (letters, numbers, hyphens).</div>
+            </div>
+            <div>
+              <label class="form-label">Join Code <span style="color:var(--soft); font-weight:400;">(optional)</span></label>
+              <input class="form-control" name="event_code" placeholder="e.g. SUMMIT26">
+              <div class="form-hint">Short code guests can use to join the event.</div>
+            </div>
+            <div>
+              <label class="form-label">Host Name</label>
+              <input class="form-control" name="created_by" placeholder="Name or email of host">
+              <div class="form-hint">Displayed on the event home and dashboard pages.</div>
+            </div>
+            <div class="col-full">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" name="description" rows="3" placeholder="Brief agenda, notes, or event overview…"></textarea>
+              <div class="form-hint">Shown on the event home page.</div>
+            </div>
+          </div>
+
+          <!-- Venue -->
+          <div class="step-divider">
+            <div class="form-section-title">📍 Venue Details</div>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label class="form-label">Venue Name</label>
+              <input class="form-control" name="venue_name" placeholder="e.g. Grand Conference Hall A">
+              <div class="form-hint">Name of the physical venue.</div>
+            </div>
+            <div>
+              <label class="form-label">Google Map URL <span style="color:var(--soft); font-weight:400;">(optional)</span></label>
+              <input class="form-control" name="venue_google_map_url" placeholder="https://maps.google.com/...">
+              <div class="form-hint">Paste a Google Maps link for easy directions.</div>
+            </div>
+            <div class="col-full">
+              <label class="form-label">Venue Address</label>
+              <textarea class="form-control" name="venue_address" rows="2" placeholder="Full address displayed to all participants"></textarea>
+              <div class="form-hint">Full address visible on participant-facing pages.</div>
+            </div>
+          </div>
+
+          <!-- Date & Time -->
+          <div class="step-divider">
+            <div class="form-section-title">🗓️ Date & Time</div>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label class="form-label">Start Date & Time</label>
+              <input class="form-control" name="start_datetime" type="datetime-local" required>
+              <div class="form-hint">Event kick-off (your local timezone).</div>
+            </div>
+            <div>
+              <label class="form-label">End Date & Time</label>
+              <input class="form-control" name="end_datetime" type="datetime-local" required>
+              <div class="form-hint">Scheduled wrap-up time.</div>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <div style="margin-top:2rem;">
+            <button type="submit" class="btn-industrial">🚀 Create Event</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

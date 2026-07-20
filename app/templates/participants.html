@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow | Participants{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #151922;
+    --panel: #1b212c;
+    --panel-2: #202734;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --success: #3bb273;
+    --danger: #d65a5a;
+    --shadow: 0 22px 48px rgba(0,0,0,0.28);
+  }
+
+  .industrial-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at top right, rgba(215,163,77,0.08), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,0.04), transparent 18%),
+      linear-gradient(180deg, #11141a 0%, #0d1014 100%);
+    padding: 2rem 0 3rem;
+    color: var(--text);
+  }
+
+  /* ── Page header ─────────────────────────────── */
+  .page-header {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .page-header-inner {
+    padding: 1.75rem 2rem;
+    background:
+      linear-gradient(135deg, rgba(215,163,77,0.10), rgba(255,255,255,0.02)),
+      var(--panel-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: .6rem;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 .35rem;
+    letter-spacing: -.02em;
+  }
+
+  .page-header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  .participant-count {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .count-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent-2);
+  }
+
+  .count-label {
+    color: var(--soft);
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  /* ── Filter panel ────────────────────────────── */
+  .filter-panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .filter-label {
+    font-size: .82rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: .85rem;
+  }
+
+  .form-control,
+  .form-select {
+    background: #10151d !important;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #f4f7fb !important;
+    border-radius: 12px;
+    padding: .8rem .95rem;
+    font-size: .93rem;
+  }
+
+  .form-control::placeholder { color: #79828f !important; }
+
+  .form-control:focus,
+  .form-select:focus {
+    background: #131922 !important;
+    border-color: rgba(215,163,77,0.44);
+    box-shadow: 0 0 0 .2rem rgba(215,163,77,0.12);
+    color: #fff !important;
+    outline: none;
+  }
+
+  .btn-filter {
+    border: 0;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    color: #15110b;
+    font-weight: 700;
+    padding: .8rem 1.4rem;
+    border-radius: 12px;
+    transition: transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 8px 20px rgba(185,133,51,0.22);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-filter:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(185,133,51,0.28);
+  }
+
+  /* ── Participants grid ────────────────────────── */
+  .participants-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.1rem;
+  }
+
+  /* ── Participant card ────────────────────────── */
+  .p-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .p-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(215,163,77,0.25);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+  }
+
+  .p-card-top {
+    padding: 1.1rem 1.2rem .85rem;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .75rem;
+  }
+
+  .p-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d7a34d, #b98533);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #15110b;
+    flex-shrink: 0;
+  }
+
+  .p-name {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .p-city {
+    color: var(--soft);
+    font-size: .84rem;
+    margin-top: .2rem;
+  }
+
+  .p-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .28rem .65rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .status-confirmed    { background: rgba(59,178,115,0.12); border: 1px solid rgba(59,178,115,0.28); color: #80edb5; }
+  .status-maybe        { background: rgba(230,168,23,0.12); border: 1px solid rgba(230,168,23,0.28); color: #f5d16c; }
+  .status-not_attending{ background: rgba(214,90,90,0.12);  border: 1px solid rgba(214,90,90,0.28);  color: #f5a0a0; }
+  .status-not_responded{ background: rgba(127,136,149,0.1); border: 1px solid rgba(127,136,149,0.22); color: var(--muted); }
+
+  .p-card-body {
+    padding: .9rem 1.2rem 1.1rem;
+  }
+
+  .p-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    padding: .55rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .p-field:last-child { border-bottom: none; }
+
+  .p-field-key {
+    color: var(--soft);
+    font-size: .82rem;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+
+  .p-field-val {
+    color: var(--muted);
+    font-size: .9rem;
+    text-align: right;
+  }
+
+  /* ── Empty state ─────────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--soft);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .empty-icon { font-size: 3rem; margin-bottom: .75rem; opacity: .6; }
+  .empty-state h3 { color: var(--text); margin-bottom: .5rem; font-size: 1.3rem; }
+
+  /* ── Responsive ──────────────────────────────── */
+  @media (max-width: 767.98px) {
+    .industrial-shell { padding: 1rem 0 2rem; }
+    .page-header-inner { flex-direction: column; align-items: flex-start; }
+    .participant-count { align-items: flex-start; }
+    .participants-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="industrial-shell">
+  <div class="container">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div class="page-header-inner">
+        <div>
+          <div class="eyebrow">👥 Community List</div>
+          <h1>Participant Directory</h1>
+          <p>Browse attendees and respect their privacy settings.</p>
+        </div>
+        <div class="participant-count">
+          <div class="count-value">{{ participants|length }}</div>
+          <div class="count-label">Attendees</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-panel">
+      <div class="filter-label">🔍 Filter Participants</div>
+      <form method="get">
+  <div style="display:flex; gap:.85rem; flex-wrap:wrap; align-items:flex-end;">
+    <div style="flex:1; min-width:180px;">
+      <input class="form-control" name="city" placeholder="Filter by city" value="{{ request.args.get('city', '') }}">
+    </div>
+
+    <div style="flex:1; min-width:180px;">
+      <select class="form-select" name="attendancestatus">
+        <option value="all">All statuses</option>
+        <option value="confirmed" {% if request.args.get('attendancestatus') == 'confirmed' %}selected{% endif %}>Confirmed</option>
+        <option value="maybe" {% if request.args.get('attendancestatus') == 'maybe' %}selected{% endif %}>Maybe</option>
+        <option value="not_attending" {% if request.args.get('attendancestatus') == 'not_attending' %}selected{% endif %}>Not Attending</option>
+        <option value="not_responded" {% if request.args.get('attendancestatus') == 'not_responded' %}selected{% endif %}>Not Responded</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-filter">Apply Filter</button>
+  </div>
+</form>
+    </div>
+
+    <!-- Participant cards -->
+    {% if participants %}
+      <div class="participants-grid">
+        {% for p in participants %}
+        <div class="p-card">
+          <div class="p-card-top">
+            <div style="display:flex; gap:.85rem; align-items:center;">
+              <div class="p-avatar">
+                {{ (p.full_name[0] | upper) if p.show_name and p.full_name else '?' }}
+              </div>
+              <div>
+                <div class="p-name">{{ p.full_name if p.show_name else 'Hidden Name' }}</div>
+                <div class="p-city">{{ p.current_city or 'Unknown city' }}</div>
+              </div>
+            </div>
+            <span class="p-status-pill status-{{ p.attendance_status | replace(' ', '_') }}">
+              {{ p.attendance_status }}
+            </span>
+          </div>
+          <div class="p-card-body">
+            <div class="p-field">
+              <span class="p-field-key">Phone</span>
+              <span class="p-field-val">
+                {% if p.show_phone %}{{ p.mobile_number or 'Not shared' }}{% else %}Hidden{% endif %}
+              </span>
+            </div>
+            <div class="p-field">
+              <span class="p-field-key">Email</span>
+              <span class="p-field-val">
+                {% if p.show_email %}{{ p.email }}{% else %}Hidden{% endif %}
+              </span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h3>No Participants Yet</h3>
+        <p>Once people register for the event, they'll appear here.</p>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

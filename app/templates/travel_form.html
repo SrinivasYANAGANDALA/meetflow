@@ -1,0 +1,653 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow | Travel Plan{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171b22;
+    --panel-2: #1d232d;
+    --line: rgba(255, 255, 255, .08);
+    --line-2: rgba(255, 255, 255, .12);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --shadow: 0 22px 48px rgba(0, 0, 0, .28);
+  }
+
+  .industrial-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at top right, rgba(215, 163, 77, .08), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(255, 255, 255, .04), transparent 18%),
+      linear-gradient(180deg, #11141a 0%, #0d1014 100%);
+    padding: 2.5rem 0 4rem;
+    color: var(--text);
+  }
+
+  .travel-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .travel-card,
+  .plan-stack {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, .01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .travel-card-head {
+    padding: 1.75rem 2rem 1.5rem;
+    background: linear-gradient(135deg, rgba(215, 163, 77, .12), rgba(255, 255, 255, .02)), var(--panel-2);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: .65rem;
+  }
+
+  .travel-card-head h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin: 0 0 .3rem;
+    letter-spacing: -.02em;
+  }
+
+  .travel-card-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  .traveller-chip {
+    background: rgba(215, 163, 77, .10);
+    border: 1px solid rgba(215, 163, 77, .28);
+    border-radius: 14px;
+    padding: .7rem 1rem;
+    font-size: .9rem;
+    color: var(--accent-2);
+    white-space: nowrap;
+  }
+
+  .traveller-chip span {
+    color: var(--soft);
+    font-size: .78rem;
+    display: block;
+    margin-bottom: .15rem;
+  }
+
+  .travel-card-body {
+    padding: 2rem
+  }
+
+  .form-section-title {
+    font-size: .78rem;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin: 1.5rem 0 .9rem;
+    padding-bottom: .55rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .form-section-title:first-child {
+    margin-top: 0
+  }
+
+  .form-label {
+    color: #dfe5eb;
+    font-weight: 600;
+    margin-bottom: .38rem;
+    font-size: .9rem;
+    display: block;
+  }
+
+  .form-hint {
+    color: var(--soft);
+    font-size: .8rem;
+    margin-top: .3rem;
+    line-height: 1.4;
+  }
+
+  .form-control,
+  .form-select,
+  textarea.form-control {
+    background: #10151d !important;
+    border: 1px solid rgba(255, 255, 255, .08);
+    color: #f4f7fb !important;
+    border-radius: 12px;
+    padding: .8rem .95rem;
+    font-size: .92rem;
+    width: 100%;
+    transition: border-color .18s, box-shadow .18s;
+  }
+
+  .form-control::placeholder,
+  textarea.form-control::placeholder {
+    color: #79828f !important
+  }
+
+  .form-control:focus,
+  .form-select:focus,
+  textarea.form-control:focus {
+    background: #131922 !important;
+    border-color: rgba(215, 163, 77, .44) !important;
+    box-shadow: 0 0 0 .2rem rgba(215, 163, 77, .12) !important;
+    color: #fff !important;
+    outline: none;
+  }
+
+  input[type="date"],
+  input[type="time"] {
+    color-scheme: dark
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .col-full {
+    grid-column: 1 / -1
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: .85rem 1rem;
+    gap: 1rem;
+  }
+
+  .toggle-desc {
+    color: var(--muted);
+    font-size: .88rem
+  }
+
+  .toggle-desc strong {
+    color: var(--text);
+    font-weight: 600;
+    display: block;
+    margin-bottom: .15rem;
+  }
+
+  .form-check-input {
+    width: 2.4em;
+    height: 1.2em;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .18);
+  }
+
+  .form-check-input:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .btn-industrial {
+    border: 0;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    color: #15110b;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 1rem 1.5rem;
+    border-radius: 14px;
+    width: 100%;
+    transition: transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 10px 24px rgba(185, 133, 51, .22);
+    cursor: pointer;
+    margin-top: 1.5rem;
+  }
+
+  .btn-industrial:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(185, 133, 51, .3);
+  }
+
+  .plan-stack {
+    padding: 1.5rem
+  }
+
+  .plan-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .plan-count {
+    background: rgba(215, 163, 77, .12);
+    border: 1px solid rgba(215, 163, 77, .25);
+    color: var(--accent-2);
+    padding: .4rem .7rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    white-space: nowrap;
+  }
+
+  .plan-list {
+    display: grid;
+    gap: 1rem
+  }
+
+  .plan-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .025), rgba(255, 255, 255, .01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .plan-card-body {
+    padding: 1.25rem
+  }
+
+  .plan-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .75rem;
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .86rem;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    padding: .35rem .75rem;
+    border-radius: 999px;
+  }
+
+  .meta-val {
+    color: var(--muted)
+  }
+
+  .plan-card hr {
+    border-top: 1px solid var(--line);
+    opacity: 1;
+    margin: 1rem 0;
+  }
+
+  .plan-card .note {
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: .9rem 1rem;
+    color: var(--text);
+    font-size: .92rem;
+  }
+
+  .badge-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    border-radius: 999px;
+    border: 1px solid rgba(215, 163, 77, .22);
+    background: rgba(215, 163, 77, .08);
+    color: var(--accent-2);
+    padding: .35rem .65rem;
+    font-size: .78rem;
+    font-weight: 600;
+  }
+
+  .badge-neutral {
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+
+  @media (max-width: 991.98px) {
+    .travel-layout {
+      grid-template-columns: 1fr
+    }
+
+    .plan-stack {
+      order: 2
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .industrial-shell {
+      padding: 1rem 0 3rem
+    }
+
+    .travel-card,
+    .plan-stack {
+      border-radius: 18px
+    }
+
+    .travel-card-head,
+    .travel-card-body {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr
+    }
+
+    .col-full {
+      grid-column: 1
+    }
+
+    .travel-card-head {
+      flex-direction: column;
+      align-items: flex-start
+    }
+  }
+</style>
+
+<div class="industrial-shell">
+  <div class="container">
+    <div class="travel-layout">
+      <section class="travel-card">
+        <div class="travel-card-head">
+          <div>
+            <div class="eyebrow">Travel Planning</div>
+            <h1>Your Travel Plan</h1>
+            <p>Save your travel details so others can coordinate pickups and carpools.</p>
+          </div>
+          <div class="traveller-chip">
+            <span>Traveller</span>
+            {{ participant.full_name }}
+          </div>
+        </div>
+
+        <div class="travel-card-body">
+          <form method="post" action="{{ url_for('travel.travel_form', event_id=event_id) }}">
+            <input type="hidden" name="event_id" value="{{ event_id }}">
+
+            <div class="form-section-title">Origin Details</div>
+            <div class="form-grid">
+              <div>
+                <label class="form-label">Origin City</label>
+                <input class="form-control" name="origin_city" placeholder="e.g. Pune"
+                  value="{{ travel_plan.origin_city if travel_plan else '' }}" required>
+                <div class="form-hint">City you're travelling from.</div>
+              </div>
+              <div>
+                <label class="form-label">Origin Area <span
+                    style="color:var(--soft); font-weight:400;">(optional)</span></label>
+                <input class="form-control" name="origin_area" placeholder="e.g. Koregaon Park"
+                  value="{{ travel_plan.origin_area if travel_plan and travel_plan.origin_area else '' }}">
+                <div class="form-hint">Neighbourhood within the city.</div>
+              </div>
+              <div class="col-full">
+                <label class="form-label">Google Maps Link <span
+                    style="color:var(--soft); font-weight:400;">(optional)</span></label>
+                <input class="form-control" name="google_maps_link" placeholder="https://maps.google.com/..."
+                  value="{{ travel_plan.google_maps_link if travel_plan and travel_plan.google_maps_link else '' }}">
+                <div class="form-hint">Helps carpools and pickups find you easily.</div>
+              </div>
+            </div>
+
+            <div class="form-section-title">Travel Mode</div>
+            <div class="mb-3">
+              <label class="form-label">Primary Mode of Travel</label>
+              <select class="form-select" name="travel_mode" required>
+                <option value="own_car" {% if travel_plan and travel_plan.travel_mode=='own_car' %}selected{% endif %}>
+                  Own Car</option>
+                <option value="need_carpool" {% if travel_plan and travel_plan.travel_mode=='need_carpool' %}selected{%
+                  endif %}>Need Carpool</option>
+                <option value="train" {% if travel_plan and travel_plan.travel_mode=='train' %}selected{% endif %}>Train
+                </option>
+                <option value="bus" {% if travel_plan and travel_plan.travel_mode=='bus' %}selected{% endif %}>Bus
+                </option>
+                <option value="flight" {% if travel_plan and travel_plan.travel_mode=='flight' %}selected{% endif %}>
+                  Flight</option>
+                <option value="taxi" {% if travel_plan and travel_plan.travel_mode=='taxi' %}selected{% endif %}>Taxi
+                </option>
+                <option value="not_decided" {% if not travel_plan or travel_plan.travel_mode=='not_decided' %}selected{%
+                  endif %}>Not Decided</option>
+              </select>
+              <div class="form-hint">Choose how you'll primarily reach the event.</div>
+            </div>
+
+            <div class="toggle-row mb-1">
+              <div class="toggle-desc">
+                <strong>Offer carpool space</strong>
+                I have extra seats and can share my ride with others.
+              </div>
+              <input class="form-check-input" type="checkbox" role="switch" name="offer_carpool" id="offer_carpool" {%
+                if offer_carpool %}checked{% endif %}>
+            </div>
+
+            <div class="form-section-title">Schedule</div>
+            <div class="form-grid">
+              <div>
+                <label class="form-label">Departure Date</label>
+                <input class="form-control" name="departure_date" type="date"
+                  value="{{ travel_plan.departure_date if travel_plan and travel_plan.departure_date else '' }}">
+              </div>
+              <div>
+                <label class="form-label">Departure Time</label>
+                <input class="form-control" name="departure_time" type="time"
+                  value="{{ travel_plan.departure_time if travel_plan and travel_plan.departure_time else '' }}">
+              </div>
+              <div>
+                <label class="form-label">Expected Arrival Date</label>
+                <input class="form-control" name="expected_arrival_date" type="date"
+                  value="{{ travel_plan.expected_arrival_date if travel_plan and travel_plan.expected_arrival_date else '' }}">
+              </div>
+              <div>
+                <label class="form-label">Expected Arrival Time</label>
+                <input class="form-control" name="expected_arrival_time" type="time"
+                  value="{{ travel_plan.expected_arrival_time if travel_plan and travel_plan.expected_arrival_time else '' }}">
+              </div>
+              <div>
+                <label class="form-label">Return Date <span
+                    style="color:var(--soft); font-weight:400;">(optional)</span></label>
+                <input class="form-control" name="return_date" type="date"
+                  value="{{ travel_plan.return_date if travel_plan and travel_plan.return_date else '' }}">
+              </div>
+              <div>
+                <label class="form-label">Return Time <span
+                    style="color:var(--soft); font-weight:400;">(optional)</span></label>
+                <input class="form-control" name="return_time" type="time"
+                  value="{{ travel_plan.return_time if travel_plan and travel_plan.return_time else '' }}">
+              </div>
+            </div>
+
+            <div class="form-section-title">Group & Luggage</div>
+            <div class="form-grid">
+              <div>
+                <label class="form-label">People Count</label>
+                <input class="form-control" name="people_count" type="number" min="1"
+                  value="{{ travel_plan.people_count if travel_plan else 1 }}">
+                <div class="form-hint">Include yourself in the count.</div>
+              </div>
+              <div>
+                <label class="form-label">Luggage Count</label>
+                <input class="form-control" name="luggage_count" type="number" min="0"
+                  value="{{ travel_plan.luggage_count if travel_plan else 0 }}">
+                <div class="form-hint">Approximate items — helps carpools plan space.</div>
+              </div>
+            </div>
+
+            <div class="form-section-title">Travel Notes</div>
+            <div>
+              <label class="form-label">Notes <span
+                  style="color:var(--soft); font-weight:400;">(optional)</span></label>
+              <textarea class="form-control" name="travel_note" rows="4"
+                placeholder="Pickup notes, preferred meeting point, or any travel details…">{{ display_note }}</textarea>
+            </div>
+
+            <button class="btn-industrial" type="submit">Save Travel Plan</button>
+          </form>
+        </div>
+      </section>
+
+      <aside class="plan-stack">
+        <div class="plan-header">
+          <div>
+            <div class="eyebrow">Saved Forms</div>
+            <h4>Travel plans in this event</h4>
+            <p>Submitted by participants in this event.</p>
+          </div>
+          <div class="plan-count">{{ travel_plans|length if travel_plans else 0 }} Plans</div>
+        </div>
+
+        {% if travel_plans %}
+        <div class="plan-list">
+          {% for plan in travel_plans %}
+          <article class="plan-card">
+            <div class="plan-card-body" style="padding: 1.5rem;">
+              <!-- Header with Poster Details -->
+              <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="p-avatar-sm" style="width: 38px; height: 38px; border-radius: 50%; background: rgba(215, 163, 77, 0.15); border: 1px solid rgba(215, 163, 77, 0.3); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent-2); font-size: 0.95rem;">
+                    {% if plan.participants and (plan.participants.show_name or plan.participant_id == participant.id) %}
+                      {{ (plan.participants.full_name[0] | upper) if plan.participants.full_name else '?' }}
+                    {% else %}
+                      ?
+                    {% endif %}
+                  </div>
+                  <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <h5 class="mb-0" style="font-size: 1.05rem; font-weight: 600; color: var(--text);">
+                        {% if plan.participants %}
+                          {% if plan.participants.show_name or plan.participant_id == participant.id %}
+                            {{ plan.participants.full_name }}
+                          {% else %}
+                            Anonymous Participant
+                          {% endif %}
+                        {% else %}
+                          Participant
+                        {% endif %}
+                      </h5>
+                      {% if plan.participant_id == participant.id %}
+                        <span class="badge-soft" style="font-size: 0.72rem; padding: 0.15rem 0.45rem;">You</span>
+                      {% endif %}
+                    </div>
+                    
+                    <!-- Contact details & Batch -->
+                    <div class="text-muted" style="font-size: 0.8rem; margin-top: 0.15rem;">
+                      {% set contact_parts = [] %}
+                      {% if plan.participants %}
+                        {% if plan.participants.batch_or_group %}
+                          {% set _ = contact_parts.append(plan.participants.batch_or_group) %}
+                        {% endif %}
+                        {% if plan.participants.show_email or plan.participant_id == participant.id %}
+                          {% set _ = contact_parts.append(plan.participants.email) %}
+                        {% endif %}
+                        {% if plan.participants.show_phone or plan.participant_id == participant.id %}
+                          {% if plan.participants.mobile_number %}
+                            {% set _ = contact_parts.append(plan.participants.mobile_number) %}
+                          {% endif %}
+                        {% endif %}
+                      {% endif %}
+                      {{ contact_parts | join(' • ') }}
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Travel Mode Badge -->
+                <span class="badge-soft badge-neutral" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
+                  {{ plan.travel_mode_display }}
+                </span>
+              </div>
+
+              <!-- Origin Details -->
+              <div class="origin-banner mb-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); border-radius: 12px; padding: 0.75rem 1rem;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); margin-bottom: 0.2rem;">Travelling From</div>
+                <div style="font-size: 0.95rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; color: #fff;">
+                  📍 {{ plan.origin_city }}{% if plan.origin_area %} <span style="color: var(--muted); font-size: 0.85rem;">({{ plan.origin_area }})</span>{% endif %}
+                </div>
+              </div>
+
+              <!-- Timeline & Details Grid -->
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem;">
+                <div class="schedule-item" style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 0.5rem 0.75rem;">
+                  <div style="font-size: 0.7rem; color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em;">Departure</div>
+                  <div style="font-size: 0.85rem; font-weight: 500; color: var(--text); margin-top: 0.15rem;">
+                    {{ plan.departure_date or 'TBD' }}
+                    {% if plan.departure_time %}
+                      <span style="color: var(--accent-2); font-size: 0.8rem; margin-left: 0.25rem;">{{ plan.departure_time }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="schedule-item" style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 0.5rem 0.75rem;">
+                  <div style="font-size: 0.7rem; color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em;">Expected Arrival</div>
+                  <div style="font-size: 0.85rem; font-weight: 500; color: var(--text); margin-top: 0.15rem;">
+                    {{ plan.expected_arrival_date or 'TBD' }}
+                    {% if plan.expected_arrival_time %}
+                      <span style="color: var(--accent-2); font-size: 0.8rem; margin-left: 0.25rem;">{{ plan.expected_arrival_time }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                {% if plan.return_date %}
+                <div class="schedule-item" style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 0.5rem 0.75rem; grid-column: span 2;">
+                  <div style="font-size: 0.7rem; color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em;">Return Schedule</div>
+                  <div style="font-size: 0.85rem; font-weight: 500; color: var(--text); margin-top: 0.15rem;">
+                    🔄 {{ plan.return_date }}
+                    {% if plan.return_time %}
+                      <span style="color: var(--accent-2); font-size: 0.8rem; margin-left: 0.25rem;">at {{ plan.return_time }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endif %}
+                
+                <div class="schedule-item" style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 0.5rem 0.75rem;">
+                  <div style="font-size: 0.7rem; color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em;">Travelers</div>
+                  <div style="font-size: 0.85rem; font-weight: 500; color: var(--text); margin-top: 0.15rem;">
+                    👥 {{ plan.people_count or 1 }} {{ 'people' if plan.people_count and plan.people_count > 1 else 'person' }}
+                  </div>
+                </div>
+                <div class="schedule-item" style="background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 0.5rem 0.75rem;">
+                  <div style="font-size: 0.7rem; color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em;">Luggage</div>
+                  <div style="font-size: 0.85rem; font-weight: 500; color: var(--text); margin-top: 0.15rem;">
+                    🧳 {{ plan.luggage_count or 0 }} {{ 'items' if plan.luggage_count and plan.luggage_count != 1 else 'item' }}
+                  </div>
+                </div>
+              </div>
+
+              {% if plan.travel_note %}
+              <div class="note mb-3" style="background: rgba(215, 163, 77, 0.05); border: 1px dashed rgba(215, 163, 77, 0.2); border-radius: 12px; padding: 0.85rem 1rem; font-size: 0.9rem; color: var(--muted); line-height: 1.5;">
+                {{ plan.travel_note }}
+              </div>
+              {% endif %}
+
+              {% if plan.google_maps_link %}
+              <div style="display: flex; gap: 0.5rem;">
+                <a href="{{ plan.google_maps_link }}" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-light btn-sm w-100" style="border-color: var(--line); font-size: 0.85rem; padding: 0.45rem;">
+                  🗺️ View Origin on Map
+                </a>
+              </div>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info mt-2">No travel plans have been submitted yet.</div>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

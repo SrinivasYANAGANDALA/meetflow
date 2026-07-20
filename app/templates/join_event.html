@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow Join Event{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #151922;
+    --panel: #1b212c;
+    --panel-2: #202734;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --shadow: 0 22px 48px rgba(0,0,0,0.28);
+  }
+
+  .join-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at top right, rgba(215,163,77,0.08), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,0.04), transparent 18%),
+      linear-gradient(180deg, #11141a 0%, #0d1014 100%);
+    padding: 2rem 0 3rem;
+    color: var(--text);
+  }
+
+  .join-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01), var(--panel));
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .hero-panel {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: .8rem;
+  }
+
+  .hero-title {
+    font-size: 2.3rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.03em;
+    margin: 0 0 1rem;
+  }
+
+  .hero-copy {
+    color: var(--muted);
+    max-width: 52ch;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .feature-list {
+    display: grid;
+    gap: .9rem;
+    margin-top: 1.5rem;
+  }
+
+  .feature-item {
+    background: var(--panel-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    padding: 1rem 1.05rem;
+  }
+
+  .feature-item strong {
+    display: block;
+    margin-bottom: .25rem;
+    color: var(--text);
+  }
+
+  .feature-item span {
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.6;
+  }
+
+  .form-panel {
+    padding: 2rem;
+  }
+
+  .form-title {
+    margin-bottom: 1.35rem;
+  }
+
+  .form-title h2 {
+    margin: .35rem 0 .4rem;
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+
+  .form-title p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .code-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: .45rem .8rem;
+    border-radius: 999px;
+    background: rgba(215,163,77,0.12);
+    border: 1px solid rgba(215,163,77,0.18);
+    color: var(--accent-2);
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+
+  .form-label {
+    color: #dfe5eb;
+    font-weight: 600;
+    margin-bottom: .45rem;
+  }
+
+  .form-control {
+    background: #10151d !important;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #f4f7fb !important;
+    border-radius: 14px;
+    padding: .9rem 1rem;
+    min-height: 54px;
+  }
+
+  .form-control::placeholder {
+    color: #79828f !important;
+  }
+
+  .form-control:focus {
+    background: #131922 !important;
+    border-color: rgba(215,163,77,0.44);
+    box-shadow: 0 0 0 .2rem rgba(215,163,77,0.12);
+    color: #fff !important;
+  }
+
+  .btn-join {
+    min-height: 54px;
+    border: 0;
+    border-radius: 14px;
+    color: #15110b;
+    font-size: 1rem;
+    font-weight: 700;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    box-shadow: 0 10px 24px rgba(185,133,51,0.22);
+  }
+
+  .btn-join:hover {
+    transform: translateY(-1px);
+  }
+
+  .hint {
+    color: var(--soft);
+    font-size: .82rem;
+    margin-top: .35rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 991.98px) {
+    .join-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .join-shell {
+      padding: 1rem 0 2rem;
+    }
+
+    .panel {
+      border-radius: 18px;
+    }
+
+    .hero-panel,
+    .form-panel {
+      padding: 1.25rem;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+    }
+  }
+</style>
+
+<div class="join-shell">
+  <div class="container">
+    <div class="join-grid">
+      <section class="panel hero-panel">
+        <div>
+          <div class="eyebrow">MeetFlow</div>
+          <h1 class="hero-title">Join an event in a few simple steps.</h1>
+          <p class="hero-copy">
+            Enter your event code, confirm your details, and create your participant profile to unlock the event dashboard, carpool board, and messages.
+          </p>
+
+          <div class="feature-list">
+            <div class="feature-item">
+              <strong>Fast verification</strong>
+              <span>Use the event code to confirm you are joining the correct community.</span>
+            </div>
+            <div class="feature-item">
+              <strong>Profile setup</strong>
+              <span>Add your name, city, attendance status, and privacy choices.</span>
+            </div>
+            <div class="feature-item">
+              <strong>Ready to engage</strong>
+              <span>Once registered, you can access travel, carpools, and updates.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-panel">
+        <div class="form-title">
+          <div class="code-chip">Join Event</div>
+          <h2>Enter Event Code</h2>
+          <p>Use your code to begin the registration flow.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Event Code</label>
+            <input type="text" class="form-control" name="event_code" placeholder="Enter event code" required>
+            <div class="hint">You can get this code from the event host.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" name="email" placeholder="Enter your email" required>
+            <div class="hint">We’ll use this to match your participant record.</div>
+          </div>
+
+          <button type="submit" class="btn btn-join w-100">Continue</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

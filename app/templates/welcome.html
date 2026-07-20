@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow | Welcome{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --panel: #1b212c;
+    --panel-2: #202734;
+    --line: rgba(255,255,255,0.08);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --shadow: 0 22px 48px rgba(0,0,0,0.3);
+  }
+
+  /* ── Shell ───────────────────────────────────── */
+  .welcome-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at 15% 50%, rgba(215,163,77,0.10), transparent 35%),
+      radial-gradient(circle at 85% 20%, rgba(59,178,115,0.07), transparent 30%),
+      linear-gradient(160deg, #0d1014 0%, #11141a 50%, #0a0d12 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* subtle grid lines */
+  .welcome-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .hero-container {
+    width: min(1180px, 100%);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Hero top bar ────────────────────────────── */
+  .hero-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    background: rgba(215,163,77,0.12);
+    border: 1px solid rgba(215,163,77,0.3);
+    border-radius: 999px;
+    padding: .45rem 1rem;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+  }
+
+  .status-badge {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--muted);
+    font-size: .84rem;
+  }
+
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3bb273;
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(59,178,115,0.4); }
+    70%  { box-shadow: 0 0 0 10px rgba(59,178,115,0); }
+    100% { box-shadow: 0 0 0 0 rgba(59,178,115,0); }
+  }
+
+  /* ── Main hero grid ──────────────────────────── */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  /* ── Left column ─────────────────────────────── */
+  .hero-headline {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.03em;
+    color: var(--text);
+    margin: 0 0 1.1rem;
+  }
+
+  .hero-headline span {
+    color: var(--accent-2);
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+    max-width: 480px;
+  }
+
+  /* Feature chips */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 2rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .42rem .9rem;
+    border-radius: 999px;
+    font-size: .84rem;
+    font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: var(--muted);
+    transition: border-color .18s, color .18s;
+  }
+
+  .chip:hover {
+    border-color: rgba(215,163,77,0.3);
+    color: var(--accent-2);
+  }
+
+  /* CTA buttons */
+  .cta-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .85rem;
+  }
+
+  .btn-primary-ind {
+    border: 0;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    color: #15110b;
+    font-weight: 700;
+    font-size: .95rem;
+    padding: .9rem 1.8rem;
+    border-radius: 14px;
+    transition: transform .18s, box-shadow .18s;
+    box-shadow: 0 10px 24px rgba(185,133,51,0.25);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary-ind:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(185,133,51,0.32);
+    color: #15110b;
+  }
+
+  .btn-outline-ind {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--text);
+    font-weight: 600;
+    font-size: .95rem;
+    padding: .9rem 1.8rem;
+    border-radius: 14px;
+    transition: border-color .18s, background .18s, transform .18s;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-outline-ind:hover {
+    border-color: rgba(215,163,77,0.4);
+    background: rgba(215,163,77,0.06);
+    color: var(--accent-2);
+    transform: translateY(-2px);
+  }
+
+  .btn-success-ind {
+    background: rgba(59,178,115,0.14);
+    border: 1px solid rgba(59,178,115,0.35);
+    color: #80edb5;
+    font-weight: 700;
+    font-size: .95rem;
+    padding: .9rem 1.8rem;
+    border-radius: 14px;
+    transition: background .18s, transform .18s;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-success-ind:hover {
+    background: rgba(59,178,115,0.24);
+    transform: translateY(-2px);
+    color: #80edb5;
+  }
+
+  /* ── Right column ────────────────────────────── */
+  .hero-right {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* Metric tiles row */
+  .metric-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .metric-tile {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.1rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    transition: border-color .2s, transform .2s;
+  }
+
+  .metric-tile:hover {
+    border-color: rgba(215,163,77,0.22);
+    transform: translateY(-2px);
+  }
+
+  .metric-tile::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(180deg, var(--accent), transparent);
+  }
+
+  .metric-icon { font-size: 1.4rem; margin-bottom: .5rem; }
+  .metric-title { color: var(--soft); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .4rem; }
+  .metric-desc  { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+
+  /* Feature card */
+  .feature-card {
+    background: linear-gradient(135deg, rgba(215,163,77,0.07), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid rgba(215,163,77,0.15);
+    border-radius: 18px;
+    padding: 1.3rem 1.5rem;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+  }
+
+  .feature-card-title {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--accent-2);
+    margin-bottom: .6rem;
+  }
+
+  .feature-card p { color: var(--muted); font-size: .9rem; line-height: 1.6; margin: 0; }
+
+  /* Image panel */
+  .image-panel {
+    border-radius: 18px;
+    overflow: hidden;
+    height: 160px;
+    background:
+      linear-gradient(180deg, rgba(215,163,77,0.08), rgba(0,0,0,0.2)),
+      linear-gradient(135deg, #1b212c, #0d1014);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    position: relative;
+  }
+
+  .image-panel-inner {
+    text-align: center;
+    color: var(--soft);
+    font-size: 2.5rem;
+  }
+
+  /* ── Feature rows bottom ─────────────────────── */
+  .features-bottom {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .feat-box {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.35rem 1.4rem;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.18);
+    transition: border-color .2s, transform .2s;
+  }
+
+  .feat-box:hover {
+    border-color: rgba(215,163,77,0.22);
+    transform: translateY(-2px);
+  }
+
+  .feat-icon { font-size: 1.6rem; margin-bottom: .65rem; }
+  .feat-title { font-weight: 700; color: var(--text); margin-bottom: .35rem; font-size: 1rem; }
+  .feat-desc  { color: var(--muted); font-size: .87rem; line-height: 1.55; }
+
+  /* ── Animations ──────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .anim { animation: fadeUp .7s ease both; }
+  .anim-d1 { animation-delay: .1s; }
+  .anim-d2 { animation-delay: .2s; }
+  .anim-d3 { animation-delay: .3s; }
+
+  /* ── Responsive ──────────────────────────────── */
+  @media (max-width: 991.98px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .features-bottom { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 575.98px) {
+    .welcome-shell { padding: 1.5rem .75rem; }
+    .hero-headline { font-size: 1.75rem; }
+    .cta-group { flex-direction: column; }
+    .features-bottom { grid-template-columns: 1fr; }
+    .metric-row { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="welcome-shell">
+  <div class="hero-container">
+
+    <!-- Top bar -->
+    <div class="hero-topbar anim">
+      <div class="brand-badge">✦ MeetFlow</div>
+      <div class="status-badge">
+        <span class="pulse-dot"></span>
+        Community travel & event coordination
+      </div>
+    </div>
+
+    <!-- Hero grid -->
+    <div class="hero-grid">
+
+      <!-- Left -->
+      <div class="anim anim-d1">
+        <h1 class="hero-headline">
+          Coordinate events, travel &amp; carpools in <span>one place.</span>
+        </h1>
+        <p class="hero-desc">
+          A shared workspace for hosts and participants to manage events, join by code,
+          update travel plans, and stay connected — without scattered chat threads.
+        </p>
+
+        <div class="chip-row">
+          <span class="chip">📊 Event Dashboard</span>
+          <span class="chip">🚗 Carpool Board</span>
+          <span class="chip">💬 Community Messages</span>
+          <span class="chip">✈️ Travel Tracking</span>
+        </div>
+
+        <div class="cta-group">
+          <a class="btn-primary-ind" href="{{ url_for('auth.login') }}">Sign In</a>
+          <a class="btn-outline-ind" href="{{ url_for('event.host_event') }}">Host Event</a>
+          <a class="btn-success-ind" href="{{ url_for('event.join_event') }}">Join Event</a>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div class="hero-right anim anim-d2">
+        <div class="metric-row">
+          <div class="metric-tile">
+            <div class="metric-icon">📋</div>
+            <div class="metric-title">Easy Join</div>
+            <div class="metric-desc">Enter an event code and get started instantly.</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-icon">🗺️</div>
+            <div class="metric-title">Travel Sync</div>
+            <div class="metric-desc">Shared plans, arrival times, and pickup spots.</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-icon">🤝</div>
+            <div class="metric-title">Carpool Match</div>
+            <div class="metric-desc">Offer or request rides with fellow attendees.</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-icon">📢</div>
+            <div class="metric-title">Live Updates</div>
+            <div class="metric-desc">Pinned announcements and community messages.</div>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-card-title">✦ What MeetFlow helps with</div>
+          <p>Travel planning, participant profiles, carpools, arrival tracking, group messages, and event-wide visibility — all in one clean dashboard.</p>
+        </div>
+
+        <div class="image-panel">
+          <div class="image-panel-inner">
+            🗓️
+            <div style="font-size:.85rem; margin-top:.4rem; color:var(--soft);">Event coordination made simple</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom features -->
+    <div class="features-bottom anim anim-d3">
+      <div class="feat-box">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Instant Access</div>
+        <div class="feat-desc">Join any event with a simple code — no lengthy onboarding needed.</div>
+      </div>
+      <div class="feat-box">
+        <div class="feat-icon">🖥️</div>
+        <div class="feat-title">Shared Dashboard</div>
+        <div class="feat-desc">See travel data, carpool groups, and updates all in one screen.</div>
+      </div>
+      <div class="feat-box">
+        <div class="feat-icon">🏘️</div>
+        <div class="feat-title">Community First</div>
+        <div class="feat-desc">Built for alumni reunions, corporate retreats, and community events.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

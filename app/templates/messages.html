@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow | Community Messages{% endblock %}
+
+{% block content %}
+
+<style>
+
+:root{
+    --bg:#08111F;
+    --card:#121C2D;
+    --card2:#182437;
+    --primary:#4F8BFF;
+    --secondary:#00C9A7;
+    --text:#F5F7FA;
+    --muted:#AEB8C5;
+}
+
+body{
+    background:var(--bg);
+}
+
+.messages-wrap{
+    min-height:100vh;
+    background:
+    linear-gradient(rgba(6,12,28,.88),rgba(6,12,28,.88)),
+    url("https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=1800") center/cover fixed;
+    padding:40px 0;
+}
+
+.glass-card{
+
+    background:rgba(18,28,45,.75);
+
+    backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    border-radius:22px;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.35);
+
+}
+
+.section-title{
+
+    color:#fff;
+
+    font-weight:700;
+
+}
+
+.section-sub{
+
+    color:var(--muted);
+
+}
+
+.form-control,
+.form-select{
+
+    background:#101827;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    color:white;
+
+    border-radius:12px;
+
+}
+
+.form-control::placeholder{
+
+    color:#8ea2bf;
+
+}
+
+.form-control:focus,
+.form-select:focus{
+
+    background:#101827;
+
+    color:white;
+
+    border-color:var(--primary);
+
+    box-shadow:0 0 0 .25rem rgba(79,139,255,.2);
+
+}
+
+.form-label{
+
+    color:#dbe6f5;
+
+    font-weight:600;
+
+}
+
+.btn-post{
+
+    background:linear-gradient(135deg,#4F8BFF,#00C9A7);
+
+    border:none;
+
+    color:white;
+
+    font-weight:600;
+
+    border-radius:12px;
+
+    padding:12px;
+
+    transition:.3s;
+
+}
+
+.btn-post:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:0 10px 25px rgba(79,139,255,.25);
+
+}
+
+.message-card{
+
+    background:var(--card);
+
+    border-left:5px solid var(--primary);
+
+    border-radius:16px;
+
+    padding:18px;
+
+    margin-bottom:18px;
+
+    transition:.3s;
+
+}
+
+.message-card:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:0 10px 25px rgba(0,0,0,.25);
+
+}
+
+.message-title{
+
+    color:white;
+
+    font-size:20px;
+
+    font-weight:700;
+
+}
+
+.message-body{
+
+    color:#e5edf7;
+
+    line-height:1.7;
+
+}
+
+.message-footer{
+
+    color:var(--muted);
+
+    font-size:13px;
+
+}
+
+.badge-category{
+
+    background:#244d91;
+
+    color:white;
+
+    padding:6px 12px;
+
+    border-radius:20px;
+
+    font-size:12px;
+
+}
+
+.pinned{
+
+    background:#ffc107;
+
+    color:black;
+
+    padding:6px 10px;
+
+    border-radius:20px;
+
+    font-size:12px;
+
+    font-weight:bold;
+
+}
+
+.empty-box{
+
+    padding:50px;
+
+    text-align:center;
+
+    color:#cfd8e3;
+
+}
+
+.empty-box h3{
+
+    margin-top:15px;
+
+    color:white;
+
+}
+
+</style>
+
+<div class="messages-wrap">
+
+<div class="container">
+
+<div class="row g-4">
+
+<!-- LEFT -->
+
+<div class="col-lg-4">
+
+<div class="glass-card p-4 sticky-top" style="top:90px;">
+
+<h3 class="section-title">
+
+💬 Post Message
+
+</h3>
+
+<p class="section-sub">
+
+Share announcements, travel updates, questions and memories with everyone attending this event.
+
+</p>
+
+<form method="POST">
+
+<div class="mb-3">
+
+<label class="form-label">
+
+Title
+
+</label>
+
+<input
+class="form-control"
+name="title"
+placeholder="Optional title">
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">
+
+Category
+
+</label>
+
+<select
+class="form-select"
+name="category">
+
+<option value="general">General</option>
+
+<option value="announcement">Announcement</option>
+
+<option value="travel">Travel</option>
+
+<option value="carpool">Carpool</option>
+
+<option value="question">Question</option>
+
+<option value="urgent">Urgent</option>
+
+<option value="photos">Photos</option>
+
+<option value="memories">Memories</option>
+
+</select>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">
+
+Message
+
+</label>
+
+<textarea
+class="form-control"
+rows="6"
+name="message_text"
+placeholder="Write something for everyone..."
+required></textarea>
+
+</div>
+
+<div class="form-check mb-4">
+
+<input
+class="form-check-input"
+type="checkbox"
+id="pin"
+name="is_pinned">
+
+<label
+class="form-check-label text-light"
+for="pin">
+
+Pin Message
+
+</label>
+
+</div>
+
+<button
+class="btn-post w-100">
+
+📨 Post Message
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<!-- RIGHT -->
+
+<div class="col-lg-8">
+
+<div class="glass-card p-4">
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+<div>
+
+<h2 class="section-title mb-1">
+
+Community Feed
+
+</h2>
+
+<p class="section-sub mb-0">
+
+Latest updates from all participants
+
+</p>
+
+</div>
+
+</div>
+
+{% if messages %}
+
+{% for m in messages %}
+
+<div class="message-card">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+<div>
+
+<div class="message-title">
+
+{{ m.title if m.title else "Untitled Message" }}
+
+</div>
+
+<span class="badge-category">
+
+{{ m.category|capitalize }}
+
+</span>
+
+</div>
+
+{% if m.is_pinned %}
+
+<span class="pinned">
+
+📌 Pinned
+
+</span>
+
+{% endif %}
+
+</div>
+
+<div class="message-body">
+
+{{ m.message_text }}
+
+</div>
+
+<hr class="border-secondary">
+
+<div class="message-footer d-flex justify-content-between align-items-center">
+
+<div>
+
+<div class="fw-bold text-light">
+
+<i class="fas fa-user-circle text-info me-1"></i>
+
+{{ m.participants.full_name if m.participants else m.sender_name }}
+
+</div>
+
+<small class="text-secondary">
+
+🕒 {{ m.created_at }}
+
+</small>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<div class="empty-box">
+
+<div style="font-size:70px;">
+
+💬
+
+</div>
+
+<h3>
+
+No Messages Yet
+
+</h3>
+
+<p>
+
+Be the first participant to start the conversation.
+
+</p>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

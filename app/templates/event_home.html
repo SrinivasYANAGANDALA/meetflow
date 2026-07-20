@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow | {{ event.event_name }}{% endblock %}
+
+{% block content %}
+<style>
+  .event-hero { min-height: 60vh; padding: 2rem 0; }
+  .event-card { border-radius: 18px; padding: 1.5rem; background: rgba(255,255,255,0.06); color: #fff; }
+  .cta-btn { border-radius: 12px; padding: .8rem 1rem; font-weight: 700; }
+  .meta { color: rgba(255,255,255,0.85); }
+</style>
+
+<div class="container event-hero">
+  <div class="event-card">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <h1 class="mb-1">{{ event.event_name }}</h1>
+        <div class="meta mb-2">{{ event.start_datetime }} to {{ event.end_datetime }}</div>
+        <div class="meta mb-2">Venue: {{ event.venue_name or 'TBA' }}{% if event.venue_address %} · {{ event.venue_address }}{% endif %}</div>
+        <div class="meta mb-2">Host: {{ host_name or (event.created_by or 'Unknown') }}</div>
+
+        <h5 class="mt-3">Agenda</h5>
+        <p class="text-white-75">{{ agenda }}</p>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a class="btn btn-primary cta-btn" href="{{ url_for('travel.travel_form', event_id=event_id) }}">Submit / Update My Plan</a>
+          <a class="btn btn-outline-light cta-btn" href="{{ url_for('dashboard.dashboard', event_id=event_id) }}">View Dashboard</a>
+          <a class="btn btn-success cta-btn" href="{{ url_for('carpool.board', event_id=event_id) }}">Carpool Board</a>
+          <a class="btn btn-secondary cta-btn" href="{{ url_for('message.messages', event_id=event_id) }}">Messages</a>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div style="background:linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.15)), url('/static/icons/event_bg.jpg') center/cover; min-height:260px; border-radius:12px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

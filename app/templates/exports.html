@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow | Export{% endblock %}
+
+{% block content %}
+<h2 class="h4 mb-3">Export Center</h2>
+
+<div class="card shadow-sm">
+  <div class="card-body d-grid gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('export.participants_csv', event_id=event_id) }}">Export Participants CSV</a>
+    <a class="btn btn-outline-success" href="{{ url_for('export.participants_xlsx', event_id=event_id) }}">Export Participants Excel</a>
+  </div>
+</div>
+{% endblock %}

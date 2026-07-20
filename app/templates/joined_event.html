@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow Joined{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #151922;
+    --panel: #1b212c;
+    --panel-2: #202734;
+    --line: rgba(255,255,255,0.08);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --success: #3bb273;
+    --shadow: 0 22px 48px rgba(0,0,0,0.28);
+  }
+
+  .success-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at top right, rgba(215,163,77,0.08), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(59,178,115,0.10), transparent 18%),
+      linear-gradient(180deg, #11141a 0%, #0d1014 100%);
+    padding: 2rem 0 3rem;
+    color: var(--text);
+  }
+
+  .success-card {
+    width: min(760px, 100%);
+    margin: 0 auto;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .success-head {
+    padding: 2rem 2.25rem 1.5rem;
+    background: linear-gradient(135deg, rgba(59,178,115,0.10), rgba(255,255,255,0.02), var(--panel-2));
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .check-mark {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 1rem;
+    border-radius: 22px;
+    background: rgba(59,178,115,0.12);
+    border: 1px solid rgba(59,178,115,0.22);
+    display: grid;
+    place-items: center;
+    color: #baf0ce;
+    font-size: 2rem;
+    font-weight: 800;
+  }
+
+  .success-head h1 {
+    margin: 0 0 .35rem;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .success-head p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .success-body {
+    padding: 1.75rem 2.25rem 2.25rem;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .info-panel {
+    background: var(--panel-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    padding: 1rem 1.1rem;
+  }
+
+  .info-label {
+    color: var(--soft);
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .11em;
+    margin-bottom: .35rem;
+  }
+
+  .info-value {
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  .note-box {
+    background: rgba(215,163,77,0.06);
+    border: 1px solid rgba(215,163,77,0.16);
+    border-radius: 18px;
+    padding: 1.1rem 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .note-box strong {
+    display: block;
+    margin-bottom: .4rem;
+    color: var(--accent-2);
+  }
+
+  .note-box p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    justify-content: center;
+  }
+
+  .btn-industrial {
+    border: 0;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    color: #15110b;
+    font-weight: 700;
+    padding: .9rem 1.15rem;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(185,133,51,0.22);
+    text-decoration: none;
+  }
+
+  .btn-secondary-industrial {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 700;
+    padding: .9rem 1.15rem;
+    border-radius: 14px;
+  }
+
+  .btn-secondary-industrial:hover,
+  .btn-industrial:hover {
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 767.98px) {
+    .success-shell {
+      padding: 1rem 0 2rem;
+    }
+
+    .success-card {
+      border-radius: 18px;
+    }
+
+    .success-head,
+    .success-body {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="success-shell">
+  <div class="container">
+    <div class="success-card">
+      <div class="success-head">
+        <div class="check-mark">✓</div>
+        <h1>You’re in.</h1>
+        <p>Your participant profile has been created successfully and you are now part of the event community.</p>
+      </div>
+
+      <div class="success-body">
+        <div class="info-grid">
+          <div class="info-panel">
+            <div class="info-label">Your Name</div>
+            <div class="info-value">{{ participant.full_name }}</div>
+          </div>
+          <div class="info-panel">
+            <div class="info-label">Participant ID</div>
+            <div class="info-value">{{ participant.id }}</div>
+          </div>
+          <div class="info-panel">
+            <div class="info-label">Event Code</div>
+            <div class="info-value">{{ event.event_code }}</div>
+          </div>
+          <div class="info-panel">
+            <div class="info-label">Current City</div>
+            <div class="info-value">{{ participant.current_city or 'Not set' }}</div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>What happens next</strong>
+          <p>
+            You can now access the dashboard, join travel discussions, create or request carpools, and participate in event messages.
+          </p>
+        </div>
+
+        <div class="action-row">
+          <a class="btn-industrial" href="{{ url_for('dashboard.dashboard', event_id=event.id) }}">Go to Dashboard</a>
+          <a class="btn-secondary-industrial" href="{{ url_for('participant.directory', event_id=event.id) }}">View Participants</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

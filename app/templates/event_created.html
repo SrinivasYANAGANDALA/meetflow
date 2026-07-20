@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm p-4">
+  <h2 class="h4">Event Created Successfully</h2>
+  <p><strong>Event Name:</strong> {{ event.event_name }}</p>
+  <p><strong>Event Code:</strong> {{ event.event_code }}</p>
+  <p><strong>Event ID:</strong> {{ event.id }}</p>
+  <p><strong>Share this event code in email invitations.</strong></p>
+
+  <a class="btn btn-primary" href="{{ url_for('dashboard.dashboard', event_id=event.id) }}">Go to Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,879 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow | Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #151922;
+    --panel: #1b212c;
+    --panel-2: #202734;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --success: #3bb273;
+    --danger: #d65a5a;
+    --shadow: 0 22px 48px rgba(0,0,0,0.28);
+  }
+
+  .industrial-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at top right, rgba(215,163,77,0.08), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,0.04), transparent 18%),
+      linear-gradient(180deg, #11141a 0%, #0d1014 100%);
+    padding: 2rem 0 3rem;
+    color: var(--text);
+  }
+
+  .industrial-grid {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .side-rail,
+  .main-board,
+  .panel,
+  .metric,
+  .table-panel,
+  .mini-panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)), var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+
+  .side-rail,
+  .main-board,
+  .panel,
+  .table-panel {
+    border-radius: 22px;
+  }
+
+  .metric,
+  .mini-panel {
+    border-radius: 18px;
+  }
+
+  .side-rail {
+    position: sticky;
+    top: 92px;
+    overflow: hidden;
+  }
+
+  .rail-top {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background:
+      linear-gradient(135deg, rgba(215,163,77,0.12), rgba(255,255,255,0.02)),
+      var(--panel-2);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: .75rem;
+  }
+
+  .event-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: .5rem;
+  }
+
+  .event-meta {
+    color: var(--muted);
+    font-size: .95rem;
+    line-height: 1.6;
+  }
+
+  .event-code-box {
+    margin-top: 1rem;
+    padding: .95rem 1rem;
+    border: 1px dashed rgba(215,163,77,0.35);
+    border-radius: 14px;
+    background: rgba(215,163,77,0.06);
+  }
+
+  .event-code-label {
+    color: var(--soft);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+  }
+
+  .event-code-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-2);
+    margin-top: .2rem;
+  }
+
+  .rail-body {
+    padding: 1.1rem;
+  }
+
+  .rail-section + .rail-section {
+    margin-top: 1rem;
+  }
+
+  .rail-title,
+  .section-title {
+    font-size: .9rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: .9rem;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .detail-row:last-child {
+    border-bottom: 0;
+  }
+
+  .detail-row span {
+    color: var(--soft);
+    font-size: .92rem;
+  }
+
+  .detail-row strong,
+  .detail-row a {
+    color: var(--text);
+    text-align: right;
+    text-decoration: none;
+  }
+
+  .detail-row a:hover {
+    color: var(--accent-2);
+  }
+
+  .quick-links {
+    display: grid;
+    gap: .65rem;
+  }
+
+  .quick-links a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .9rem 1rem;
+    border-radius: 14px;
+    background: var(--panel-2);
+    border: 1px solid rgba(255,255,255,0.05);
+    color: var(--text);
+    text-decoration: none;
+    transition: all .18s ease;
+  }
+
+  .quick-links a:hover {
+    transform: translateY(-1px);
+    border-color: rgba(215,163,77,0.28);
+    color: var(--accent-2);
+  }
+
+  .main-board {
+    padding: 1.5rem;
+  }
+
+  .board-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.35rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .board-title h1 {
+    font-size: 2rem;
+    margin: 0 0 .45rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  .board-title p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .75rem 1rem;
+    border-radius: 999px;
+    background: rgba(59,178,115,0.10);
+    border: 1px solid rgba(59,178,115,0.24);
+    color: #baf0ce;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .metric {
+    padding: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--accent), transparent);
+  }
+
+  .metric-label {
+    color: var(--muted);
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .75rem;
+  }
+
+  .metric-value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: .35rem;
+  }
+
+  .metric-note {
+    color: var(--soft);
+    font-size: .84rem;
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .stack-grid {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .panel,
+  .table-panel {
+    padding: 1.25rem;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .panel-head h2 {
+    font-size: 1.05rem;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+
+  .panel-sub {
+    color: var(--muted);
+    font-size: .9rem;
+    margin-top: .25rem;
+  }
+
+  .invite-note {
+    color: var(--muted);
+    font-size: .92rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-label {
+    color: #dfe5eb;
+    font-weight: 600;
+    margin-bottom: .45rem;
+  }
+
+  .form-control,
+  .form-select,
+  textarea.form-control {
+    background: #10151d !important;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #f4f7fb !important;
+    border-radius: 14px;
+    padding: .85rem .95rem;
+  }
+
+  .form-control::placeholder,
+  textarea.form-control::placeholder {
+    color: #79828f !important;
+  }
+
+  .form-control:focus,
+  .form-select:focus,
+  textarea.form-control:focus {
+    background: #131922 !important;
+    border-color: rgba(215,163,77,0.44);
+    box-shadow: 0 0 0 .2rem rgba(215,163,77,0.12);
+    color: #fff !important;
+  }
+
+  .upload-helper {
+    display: block;
+    margin-top: .5rem;
+    color: var(--soft);
+    font-size: .84rem;
+  }
+
+  .btn-industrial {
+    border: 0;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    color: #15110b;
+    font-weight: 700;
+    padding: .9rem 1.15rem;
+    border-radius: 14px;
+    transition: transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 10px 24px rgba(185,133,51,0.22);
+  }
+
+  .btn-industrial:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(185,133,51,0.28);
+  }
+
+  .summary-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+  }
+
+  .mini-panel {
+    padding: .9rem 1rem;
+  }
+
+  .mini-key {
+    color: var(--muted);
+    font-size: .88rem;
+    margin-bottom: .35rem;
+  }
+
+  .mini-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .table-industrial {
+    width: 100%;
+    color: var(--text);
+  }
+
+  .table-industrial thead th {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--soft);
+    border-bottom: 1px solid var(--line-strong);
+    padding: .9rem .75rem;
+  }
+
+  .table-industrial tbody td {
+    padding: .95rem .75rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    vertical-align: middle;
+  }
+
+  .table-industrial tbody tr:hover {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.04);
+    color: #edf2f7;
+  }
+
+  .message-list {
+    display: grid;
+    gap: .8rem;
+  }
+
+  .message-card {
+    border: 1px solid rgba(255,255,255,0.06);
+    background: var(--panel-2);
+    border-radius: 16px;
+    padding: 1rem;
+  }
+
+  .message-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .45rem;
+  }
+
+  .message-title {
+    font-weight: 700;
+  }
+
+  .message-text {
+    color: var(--muted);
+    font-size: .94rem;
+    line-height: 1.6;
+  }
+
+  .pin-badge {
+    color: #f3d7a0;
+    border: 1px solid rgba(215,163,77,0.22);
+    background: rgba(215,163,77,0.08);
+    border-radius: 999px;
+    padding: .25rem .55rem;
+    font-size: .75rem;
+    white-space: nowrap;
+  }
+
+  .section-block + .section-block {
+    margin-top: 1.2rem;
+  }
+
+  @media (max-width: 1199.98px) {
+    .metric-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .industrial-grid,
+    .content-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .side-rail {
+      position: static;
+    }
+
+    .board-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .industrial-shell {
+      padding: 1rem 0 2rem;
+    }
+
+    .main-board,
+    .rail-top,
+    .rail-body,
+    .panel,
+    .table-panel {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .metric-grid,
+    .summary-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .board-title h1 {
+      font-size: 1.45rem;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .metric-grid,
+    .summary-list {
+      grid-template-columns: 1fr;
+    }
+
+    .detail-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .detail-row strong,
+    .detail-row a {
+      text-align: left;
+    }
+  }
+</style>
+
+<div class="industrial-shell">
+  <div class="container">
+    <div class="industrial-grid">
+      <aside class="side-rail">
+        <div class="rail-top">
+          <div class="eyebrow">MeetFlow Control</div>
+          <div class="event-name">{{ event.event_name }}</div>
+          <div class="event-meta">
+            {{ event.venue_name or 'Venue pending' }}<br>
+            {{ event.start_datetime }} to {{ event.end_datetime }}
+          </div>
+
+          <div class="event-code-box">
+            <div class="event-code-label">Join Code</div>
+            <div class="event-code-value">{{ event.event_code }}</div>
+          </div>
+        </div>
+
+        <div class="rail-body">
+          <div class="rail-section">
+            <div class="rail-title">Event Details</div>
+
+            <div class="detail-row">
+              <span>Event ID</span>
+              <strong>{{ event.id }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>Venue</span>
+              <strong>{{ event.venue_name or 'Not set' }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>Address</span>
+              <strong>{{ event.venue_address or 'Not set' }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>Location</span>
+              {% if event.venue_google_map_url %}
+                <a href="{{ event.venue_google_map_url }}" target="_blank">Open map</a>
+              {% else %}
+                <strong>Not set</strong>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="rail-section">
+            <div class="rail-title">Navigation</div>
+            <div class="quick-links">
+              {% for link in nav_links %}
+                <a href="{{ link.url }}">
+                  <span>{{ link.label }}</span>
+                  <span>&rarr;</span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-board">
+        <div class="board-header">
+          <div class="board-title">
+            <h1>Operations Dashboard</h1>
+            <p>Monitor registrations, communicate with invitees, and manage event activity from one place.</p>
+          </div>
+          <div class="status-chip">Active Event</div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-label">Registered</div>
+            <div class="metric-value">{{ summary.total_registered }}</div>
+            <div class="metric-note">Participants onboarded</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Carpools</div>
+            <div class="metric-value">{{ summary.carpools }}</div>
+            <div class="metric-note">Live travel groups</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Messages</div>
+            <div class="metric-value">{{ summary.messages }}</div>
+            <div class="metric-note">Published updates</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Travel Plans</div>
+            <div class="metric-value">{{ summary.travel_plans }}</div>
+            <div class="metric-note">Submitted itineraries</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Cities</div>
+            <div class="metric-value">{{ summary.city_summary|length }}</div>
+            <div class="metric-note">Origin locations</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Statuses</div>
+            <div class="metric-value">{{ summary.attendance_summary|length }}</div>
+            <div class="metric-note">Attendance categories</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Invitation Console</h2>
+                <div class="panel-sub">Send a direct invitation or upload a CSV / Excel file for bulk outreach.</div>
+              </div>
+            </div>
+
+            <div class="invite-note">
+              The uploaded file must contain a column named <strong>email</strong>. The final invitation mail will automatically include event details and the event join code.
+            </div>
+            <div class="mb-3">
+  <label class="form-label">Sample File</label>
+  <small class="text-muted d-block mt-2">Use a file with one required column: <strong>email</strong>.</small>
+</div>
+
+            <form method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="action" value="send_mail">
+
+              <div class="mb-3">
+                <label class="form-label">Delivery Mode</label>
+                <select class="form-select" name="target" id="mailTarget" onchange="toggleMailMode()">
+                  <option value="single">Single Email</option>
+                  <option value="bulk_upload">Bulk Upload</option>
+                </select>
+              </div>
+
+              <div class="mb-3" id="singleEmailBox">
+                <label class="form-label">Recipient Email</label>
+                <input type="email" class="form-control" name="email" placeholder="name@example.com">
+              </div>
+
+              <div class="mb-3 d-none" id="bulkUploadBox">
+                <label class="form-label">Upload CSV / Excel</label>
+                <input type="file" class="form-control" name="bulk_file" accept=".csv,.xlsx,.xls">
+                <span class="upload-helper">Supported formats: .csv, .xlsx, .xls</span>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Mail Subject</label>
+                <input type="text" class="form-control" name="subject" value="Invitation: {{ event.event_name }}">
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Personal Message</label>
+                <textarea class="form-control" name="body" rows="6" placeholder="Add a welcome note, RSVP instruction, dress code, or timing note."></textarea>
+              </div>
+
+              <button type="submit" class="btn-industrial">Send Invitation</button>
+            </form>
+          </section>
+
+          <div class="stack-grid">
+            <section class="panel section-block">
+              <div class="panel-head">
+                <div>
+                  <h2>Attendance Summary</h2>
+                  <div class="panel-sub">Current registration response split.</div>
+                </div>
+              </div>
+
+              {% if summary.attendance_summary %}
+                <div class="summary-list">
+                  {% for key, value in summary.attendance_summary.items() %}
+                    <div class="mini-panel">
+                      <div class="mini-key">{{ key }}</div>
+                      <div class="mini-value">{{ value }}</div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="panel-sub">No attendance data yet.</div>
+              {% endif %}
+            </section>
+
+            <section class="panel section-block">
+              <div class="panel-head">
+                <div>
+                  <h2>City Summary</h2>
+                  <div class="panel-sub">Participant origins at a glance.</div>
+                </div>
+              </div>
+
+              {% if summary.city_summary %}
+                <div class="summary-list">
+                  {% for key, value in summary.city_summary.items() %}
+                    <div class="mini-panel">
+                      <div class="mini-key">{{ key }}</div>
+                      <div class="mini-value">{{ value }}</div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="panel-sub">No city data yet.</div>
+              {% endif %}
+            </section>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Travel Mode Summary</h2>
+                <div class="panel-sub">Mode preference breakdown from submitted travel plans.</div>
+              </div>
+            </div>
+
+            {% if summary.travel_mode_summary %}
+              <div class="summary-list">
+                {% for key, value in summary.travel_mode_summary.items() %}
+                  <div class="mini-panel">
+                    <div class="mini-key">{{ key }}</div>
+                    <div class="mini-value">{{ value }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="panel-sub">No travel data yet.</div>
+            {% endif %}
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Recent Messages</h2>
+                <div class="panel-sub">Latest communication shared with participants.</div>
+              </div>
+            </div>
+
+            {% if messages %}
+              <div class="message-list">
+                {% for m in messages[:5] %}
+                  <div class="message-card">
+                    <div class="message-top">
+                      <div class="message-title">{{ m.title or m.category }}</div>
+                      {% if m.is_pinned %}
+                        <div class="pin-badge">Pinned</div>
+                      {% endif %}
+                    </div>
+                    <div class="message-text">{{ m.message_text[:140] }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="panel-sub">No messages yet.</div>
+            {% endif %}
+          </section>
+        </div>
+
+        <section class="table-panel mb-4">
+          <div class="panel-head">
+            <div>
+              <h2>Recent Participants</h2>
+              <div class="panel-sub">Latest visible members inside this event.</div>
+            </div>
+          </div>
+
+          {% if participants %}
+            <div class="table-responsive">
+              <table class="table-industrial">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>City</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for p in participants[:8] %}
+                    <tr>
+                      <td>{{ p.full_name }}</td>
+                      <td>{{ p.current_city or '-' }}</td>
+                      <td><span class="pill">{{ p.attendance_status or 'Unknown' }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="panel-sub">No participants yet.</div>
+          {% endif %}
+        </section>
+
+        <section class="table-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Carpool Board</h2>
+              <div class="panel-sub">Active and planned travel groups for this event.</div>
+            </div>
+          </div>
+
+          {% if carpool_groups %}
+            <div class="table-responsive">
+              <table class="table-industrial">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Origin</th>
+                    <th>Departure</th>
+                    <th>Seats</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for g in carpool_groups %}
+                    <tr>
+                      <td>{{ g.title }}</td>
+                      <td>{{ g.origin_city }}</td>
+                      <td>{{ g.departure_date }} {{ g.departure_time }}</td>
+                      <td>{{ g.seats_available }}</td>
+                      <td><span class="pill">{{ g.status }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="panel-sub">No carpools yet.</div>
+          {% endif %}
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleMailMode() {
+    const target = document.getElementById("mailTarget").value;
+    const singleBox = document.getElementById("singleEmailBox");
+    const bulkBox = document.getElementById("bulkUploadBox");
+
+    if (target === "bulk_upload") {
+      singleBox.classList.add("d-none");
+      bulkBox.classList.remove("d-none");
+    } else {
+      singleBox.classList.remove("d-none");
+      bulkBox.classList.add("d-none");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", toggleMailMode);
+</script>
+{% endblock %}

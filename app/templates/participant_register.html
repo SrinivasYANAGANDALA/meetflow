@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm p-3">
+  <h2 class="h4 mb-3">Participant Registration</h2>
+  <form method="post">
+    <input type="hidden" name="event_id" value="{{ event.id if event else 1 }}">
+
+    {% set p = participant or {} %}
+
+    <div class="mb-2">
+      <label class="form-label">Full Name</label>
+      <input class="form-control" name="full_name" value="{{ p.full_name if p else '' }}" placeholder="e.g. Priya Kumar" required>
+      <div class="form-text small text-white-75">Enter your full name as you'd like it displayed.</div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Mobile Number</label>
+      <input class="form-control" name="mobile_number" value="{{ p.mobile_number if p else '' }}" placeholder="e.g. +91 98765 43210">
+      <div class="form-text small text-white-75">Include country code if applicable. Optional.</div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Email</label>
+      <input class="form-control" name="email" type="email" value="{{ p.email if p else '' }}" placeholder="you@domain.com" required>
+      <div class="form-text small text-white-75">We use this to identify you and send updates.</div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Batch / Group</label>
+      <input class="form-control" name="batch_or_group" value="{{ p.batch_or_group if p else '' }}" placeholder="e.g. Class of 2010 / Robotics Club">
+      <div class="form-text small text-white-75">Optional: your graduating batch or group name.</div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Current City</label>
+      <input class="form-control" name="current_city" value="{{ p.current_city if p else '' }}" placeholder="e.g. Bangalore">
+      <div class="form-text small text-white-75">Optional: city you'll be traveling from or currently based in.</div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Attendance</label>
+      <select class="form-select" name="attendance_status" required>
+        <option value="confirmed" {% if p and p.attendance_status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+        <option value="maybe" {% if p and p.attendance_status == 'maybe' %}selected{% endif %}>Maybe</option>
+        <option value="not_attending" {% if p and p.attendance_status == 'not_attending' %}selected{% endif %}>Not Attending</option>
+        <option value="not_responded" {% if p and p.attendance_status == 'not_responded' %}selected{% endif %}>Not Responded</option>
+      </select>
+      <div class="form-text small text-white-75">Select whether you plan to attend; choose "Maybe" if you're unsure.</div>
+    </div>
+
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="show_name" {% if p and p.show_name %}checked{% endif %}>
+      <label class="form-check-label">Show my name to everyone</label>
+      <div class="form-text small text-white-75">If enabled, your full name is visible in participant lists.</div>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="show_phone" {% if p and p.show_phone %}checked{% endif %}>
+      <label class="form-check-label">Show my phone number</label>
+      <div class="form-text small text-white-75">If enabled, others can see your mobile number to contact you.</div>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="show_email" {% if p and p.show_email %}checked{% endif %}>
+      <label class="form-check-label">Show my email</label>
+      <div class="form-text small text-white-75">If enabled, your email will be visible to other participants.</div>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="show_travel_details" {% if p is none or p.show_travel_details %}checked{% endif %}>
+      <label class="form-check-label">Show my travel details</label>
+      <div class="form-text small text-white-75">If enabled, other participants can view your travel plan (arrival/departure).</div>
+    </div>
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" name="allow_contact" {% if p is none or p.allow_contact %}checked{% endif %}>
+      <label class="form-check-label">Allow others to contact me</label>
+      <div class="form-text small text-white-75">If enabled, participants may reach out using visible contact details.</div>
+    </div>
+
+    <button class="btn btn-primary w-100">Save Profile</button>
+  </form>
+</div>
+{% endblock %}

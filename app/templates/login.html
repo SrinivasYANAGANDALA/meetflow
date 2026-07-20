@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow Login{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #151922;
+    --panel: #1b212c;
+    --panel-2: #202734;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --success: #3bb273;
+    --shadow: 0 22px 48px rgba(0,0,0,0.28);
+  }
+
+  .login-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at top right, rgba(215,163,77,0.08), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,0.04), transparent 18%),
+      linear-gradient(180deg, #11141a 0%, #0d1014 100%);
+    padding: 2rem 0 3rem;
+    color: var(--text);
+  }
+
+  .login-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .hero-panel,
+  .login-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01), var(--panel));
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .hero-panel {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: .8rem;
+  }
+
+  .hero-title {
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.03em;
+    margin: 0 0 1rem;
+  }
+
+  .hero-title span {
+    color: var(--accent-2);
+  }
+
+  .hero-copy {
+    color: var(--muted);
+    max-width: 54ch;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .feature-card {
+    background: var(--panel-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    padding: 1rem;
+  }
+
+  .feature-title {
+    font-weight: 700;
+    margin-bottom: .35rem;
+  }
+
+  .feature-text {
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .login-card {
+    padding: 2rem;
+  }
+
+  .login-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .login-header h2 {
+    margin: .5rem 0 .35rem;
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+
+  .login-header p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .login-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+    background: rgba(215,163,77,0.12);
+    border: 1px solid rgba(215,163,77,0.18);
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    color: var(--accent-2);
+  }
+
+  .form-label {
+    color: #dfe5eb;
+    font-weight: 600;
+    margin-bottom: .45rem;
+  }
+
+  .form-control {
+    background: #10151d !important;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #f4f7fb !important;
+    border-radius: 14px;
+    padding: .9rem 1rem;
+    min-height: 54px;
+  }
+
+  .form-control::placeholder {
+    color: #79828f !important;
+  }
+
+  .form-control:focus {
+    background: #131922 !important;
+    border-color: rgba(215,163,77,0.44);
+    box-shadow: 0 0 0 .2rem rgba(215,163,77,0.12);
+    color: #fff !important;
+  }
+
+  .password-box {
+    position: relative;
+  }
+
+  .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    background: none;
+    border: 0;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .btn-login {
+    min-height: 54px;
+    border: 0;
+    border-radius: 14px;
+    color: #15110b;
+    font-size: 1rem;
+    font-weight: 700;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    box-shadow: 0 10px 24px rgba(185,133,51,0.22);
+  }
+
+  .btn-login:hover {
+    transform: translateY(-1px);
+  }
+
+  .login-links a {
+    color: var(--accent-2);
+    text-decoration: none;
+  }
+
+  .login-links a:hover {
+    color: #fff;
+  }
+
+  .divider {
+    border-color: var(--line);
+    opacity: 1;
+  }
+
+  @media (max-width: 991.98px) {
+    .login-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-title {
+      font-size: 2.2rem;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .login-shell {
+      padding: 1rem 0 2rem;
+    }
+
+    .hero-panel,
+    .login-card {
+      border-radius: 18px;
+    }
+
+    .hero-panel,
+    .login-card {
+      padding: 1.25rem;
+    }
+
+    .feature-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="login-shell">
+  <div class="container">
+    <div class="login-grid">
+      <section class="hero-panel">
+        <div>
+          <div class="hero-badge">Smart Event Management Platform</div>
+          <h1 class="hero-title">Plan. Connect. <span>Celebrate.</span></h1>
+          <p class="hero-copy">
+            MeetFlow helps participants coordinate travel, carpools, messaging, announcements, schedules, and event activities from one powerful dashboard.
+          </p>
+
+          <div class="feature-grid">
+            <div class="feature-card">
+              <div class="feature-title">Carpool Coordination</div>
+              <p class="feature-text">Share rides, reduce travel costs, and connect with participants.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">Community Chat</div>
+              <p class="feature-text">Stay connected with attendees before, during, and after events.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">Travel Planning</div>
+              <p class="feature-text">Coordinate travel, accommodation, and arrival schedules.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">Event Dashboard</div>
+              <p class="feature-text">Attendance, announcements, schedules, and updates in one place.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="login-card">
+        <div class="login-header text-center">
+          <div class="login-icon mx-auto">👤</div>
+          <h2>Welcome Back</h2>
+          <p>Login to continue managing your event.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="mt-3">
+          <div class="mb-3">
+            <label class="form-label">Email or Full Name</label>
+            <input type="text" class="form-control" name="login_id" placeholder="Enter your email or full name" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div class="password-box">
+              <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+              <button type="button" class="password-toggle" onclick="togglePassword()">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-login w-100">Login</button>
+        </form>
+
+        <hr class="divider my-4">
+
+        <div class="text-center login-links">
+          <p class="mb-2">Don't have an account? <a href="{{ url_for('auth.register') }}">Register Now</a></p>
+          <p class="mb-0"><a href="{{ url_for('auth.forgot_password') }}">Forgot Password?</a></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const password = document.getElementById('password');
+  const button = document.querySelector('.password-toggle');
+  if (password.type === 'password') {
+    password.type = 'text';
+    button.textContent = 'Hide';
+  } else {
+    password.type = 'password';
+    button.textContent = 'Show';
+  }
+}
+</script>
+{% endblock %}

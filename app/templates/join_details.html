@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+{% block title %}MeetFlow Join Event{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #151922;
+    --panel: #1b212c;
+    --panel-2: #202734;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #f3f5f7;
+    --muted: #a5afbd;
+    --soft: #7f8895;
+    --accent: #d7a34d;
+    --accent-2: #f0c16c;
+    --success: #3bb273;
+    --danger: #d65a5a;
+    --shadow: 0 22px 48px rgba(0,0,0,0.28);
+  }
+
+  .join-shell {
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(circle at top right, rgba(215,163,77,0.08), transparent 24%),
+      radial-gradient(circle at bottom left, rgba(255,255,255,0.04), transparent 18%),
+      linear-gradient(180deg, #11141a 0%, #0d1014 100%);
+    padding: 2rem 0 3rem;
+    color: var(--text);
+  }
+
+  .join-grid {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .side-panel,
+  .main-panel,
+  .panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01), var(--panel));
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    border-radius: 22px;
+  }
+
+  .side-panel {
+    position: sticky;
+    top: 92px;
+    overflow: hidden;
+  }
+
+  .side-top {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(135deg, rgba(215,163,77,0.12), rgba(255,255,255,0.02), var(--panel-2));
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: .75rem;
+  }
+
+  .event-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 .5rem;
+  }
+
+  .event-meta {
+    color: var(--muted);
+    font-size: .95rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .code-box {
+    margin-top: 1rem;
+    padding: .95rem 1rem;
+    border: 1px dashed rgba(215,163,77,0.35);
+    border-radius: 14px;
+    background: rgba(215,163,77,0.06);
+  }
+
+  .code-label {
+    color: var(--soft);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+  }
+
+  .code-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-2);
+    margin-top: .2rem;
+  }
+
+  .side-body {
+    padding: 1.1rem;
+  }
+
+  .side-section + .side-section {
+    margin-top: 1rem;
+  }
+
+  .section-title {
+    font-size: .9rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: .9rem;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .detail-row:last-child {
+    border-bottom: 0;
+  }
+
+  .detail-row span {
+    color: var(--soft);
+    font-size: .92rem;
+  }
+
+  .detail-row strong,
+  .detail-row a {
+    color: var(--text);
+    text-align: right;
+    text-decoration: none;
+  }
+
+  .detail-row a:hover {
+    color: var(--accent-2);
+  }
+
+  .main-panel {
+    padding: 1.5rem;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.35rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-header h1 {
+    font-size: 2rem;
+    margin: 0 0 .45rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  .panel-header p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .75rem 1rem;
+    border-radius: 999px;
+    background: rgba(59,178,115,0.10);
+    border: 1px solid rgba(59,178,115,0.24);
+    color: #baf0ce;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .form-label {
+    color: #dfe5eb;
+    font-weight: 600;
+    margin-bottom: .45rem;
+  }
+
+  .form-control,
+  .form-select,
+  textarea.form-control {
+    background: #10151d !important;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #f4f7fb !important;
+    border-radius: 14px;
+    padding: .85rem .95rem;
+  }
+
+  .form-control::placeholder,
+  textarea.form-control::placeholder {
+    color: #79828f !important;
+  }
+
+  .form-control:focus,
+  .form-select:focus,
+  textarea.form-control:focus {
+    background: #131922 !important;
+    border-color: rgba(215,163,77,0.44);
+    box-shadow: 0 0 0 .2rem rgba(215,163,77,0.12);
+    color: #fff !important;
+  }
+
+  .btn-industrial {
+    border: 0;
+    background: linear-gradient(180deg, #d7a34d 0%, #b98533 100%);
+    color: #15110b;
+    font-weight: 700;
+    padding: .9rem 1.15rem;
+    border-radius: 14px;
+    transition: transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 10px 24px rgba(185,133,51,0.22);
+  }
+
+  .btn-industrial:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(185,133,51,0.28);
+  }
+
+  .summary-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+  }
+
+  .mini-panel {
+    background: var(--panel-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: .9rem 1rem;
+  }
+
+  .mini-key {
+    color: var(--muted);
+    font-size: .88rem;
+    margin-bottom: .35rem;
+  }
+
+  .mini-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .table-panel {
+    padding: 1.25rem;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .panel-head h2 {
+    font-size: 1.05rem;
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .panel-sub {
+    color: var(--muted);
+    font-size: .9rem;
+    margin-top: .25rem;
+  }
+
+  .table-industrial {
+    width: 100%;
+    color: var(--text);
+  }
+
+  .table-industrial thead th {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--soft);
+    border-bottom: 1px solid var(--line-strong);
+    padding: .9rem .75rem;
+  }
+
+  .table-industrial tbody td {
+    padding: .95rem .75rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    vertical-align: middle;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.04);
+    color: #edf2f7;
+  }
+
+  .note {
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 991.98px) {
+    .join-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .side-panel {
+      position: static;
+    }
+
+    .panel-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .join-shell {
+      padding: 1rem 0 2rem;
+    }
+
+    .main-panel,
+    .side-top,
+    .side-body,
+    .table-panel {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .summary-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="join-shell">
+  <div class="container">
+    <div class="join-grid">
+      <aside class="side-panel">
+        <div class="side-top">
+          <div class="eyebrow">MeetFlow Control</div>
+          <h2 class="event-title">Complete Your Profile</h2>
+          <p class="event-meta">
+            Create your participant profile for this event and decide what details you want to share.
+          </p>
+
+          <div class="code-box">
+            <div class="code-label">Join Code</div>
+            <div class="code-value">{{ event.event_code }}</div>
+          </div>
+        </div>
+
+        <div class="side-body">
+          <div class="side-section">
+            <div class="section-title">Event Details</div>
+            <div class="detail-row">
+              <span>Event Name</span>
+              <strong>{{ event.event_name }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>Venue</span>
+              <strong>{{ event.venue_name or "Venue pending" }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>Dates</span>
+              <strong>{{ event.start_date }} - {{ event.end_date }}</strong>
+            </div>
+          </div>
+
+          <div class="side-section">
+            <div class="section-title">Quick Note</div>
+            <p class="note mb-0">
+              Keep your profile accurate so other participants can find you by city, batch, and attendance status.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <div class="panel-header">
+          <div>
+            <h1>Join Event</h1>
+            <p>Use this form to create or update your participant profile.</p>
+          </div>
+          <div class="status-chip">
+            {{ event.event_code }}
+          </div>
+        </div>
+
+        <form method="POST" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              <input class="form-control" name="full_name" placeholder="Full Name" minlength="2" maxlength="100" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input class="form-control" name="email" type="email" placeholder="Email" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Mobile Number</label>
+              <input class="form-control" name="mobile_number" placeholder="Mobile Number" maxlength="20">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Current City</label>
+              <input class="form-control" name="current_city" placeholder="Current City" maxlength="100" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Batch / Group</label>
+              <input class="form-control" name="batch_or_group" placeholder="Batch / Group" maxlength="100">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Attendance Status</label>
+              <select class="form-select" name="attendance_status" required>
+                <option value="confirmed" selected>Confirmed</option>
+                <option value="maybe">Maybe</option>
+                <option value="not_attending">Not Attending</option>
+                <option value="not_responded">Not Responded</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Password</label>
+              <input class="form-control" name="password" type="password" placeholder="Password" minlength="6" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Confirm Password</label>
+              <input class="form-control" name="confirm_password" type="password" placeholder="Confirm Password" minlength="6" required>
+            </div>
+
+            <div class="col-12 mt-3">
+              <div class="table-panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>Privacy Preferences</h2>
+                    <div class="panel-sub">Choose what should be visible to other participants.</div>
+                  </div>
+                </div>
+
+                <div class="summary-list">
+                  <div class="mini-panel">
+                    <div class="mini-key">Show Name</div>
+                    <div class="mini-value">
+                      <input class="form-check-input" type="checkbox" role="switch" name="show_name" checked>
+                    </div>
+                  </div>
+
+                  <div class="mini-panel">
+                    <div class="mini-key">Show Phone</div>
+                    <div class="mini-value">
+                      <input class="form-check-input" type="checkbox" role="switch" name="show_phone">
+                    </div>
+                  </div>
+
+                  <div class="mini-panel">
+                    <div class="mini-key">Show Email</div>
+                    <div class="mini-value">
+                      <input class="form-check-input" type="checkbox" role="switch" name="show_email">
+                    </div>
+                  </div>
+
+                  <div class="mini-panel">
+                    <div class="mini-key">Show Travel Details</div>
+                    <div class="mini-value">
+                      <input class="form-check-input" type="checkbox" role="switch" name="show_travel_details" checked>
+                    </div>
+                  </div>
+
+                  <div class="mini-panel">
+                    <div class="mini-key">Allow Contact</div>
+                    <div class="mini-value">
+                      <input class="form-check-input" type="checkbox" role="switch" name="allow_contact" checked>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 mt-3">
+              <button class="btn btn-industrial w-100" type="submit">Save Profile and Continue</button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+</div>
+{% endblock %}
